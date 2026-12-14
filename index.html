@@ -50,9 +50,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #a11yControl button:nth-child(2){font-size:15px}
 #a11yControl button:nth-child(3){font-size:18px}
 #scrollNavControl{position:fixed;left:14px;bottom:44px;z-index:500;display:none;flex-direction:column;gap:6px}
-#scrollNavControl button{width:40px;height:40px;border-radius:50%;border:1.5px solid #334155;background:#0f172a;
+#scrollNavControl button{width:38px;height:38px;opacity:.94;border-radius:50%;border:1.5px solid #334155;background:#0f172a;
   color:var(--text-faint);font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);line-height:1}
 #scrollNavControl button:active{background:var(--accent-blue);color:#fff}
+.qc{scroll-margin-top:170px}
+.cardtoggle{float:right;border:1.5px solid var(--border);background:var(--bg-surface);color:var(--text-muted);border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer}
 #header{background:#0f172a;color:#fff;padding:12px 14px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.4);max-width:100vw;overflow-x:hidden}
 #header-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:880px;margin:0 auto}
 #header-title{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
@@ -187,6 +189,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 #si{width:100%;border:1.5px solid var(--border);border-radius:7px;padding:8px 13px;font-size:14px;font-family:inherit;outline:none;margin-bottom:8px;transition:border-color .15s;background:var(--bg-surface);color:var(--text-primary)}
 #si:focus{border-color:var(--accent-blue)}
 #fchips,#stchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+/* Virtual-audit method tags: icon + word + border so they read in black and white */
+.vtags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.vtag{display:inline-block;border:1.5px solid #1e293b;border-radius:6px;padding:1px 8px;font-size:10.5px;font-weight:800;letter-spacing:.2px;background:#fff;color:#1e293b}
+.vtag.doc{background:#cffafe;color:#155e75;border-color:#0e7490}
+.vtag.open{background:#fee2e2;color:#991b1b;border-color:#b91c1c}
+.vtag.see{background:#e0e7ff;color:#3730a3;border-color:#4f46e5}
+.vtag.ask{background:#fef3c7;color:#92400e;border-color:#b45309}
+.vtag.focus{background:#1e293b;color:#fff;border-color:#1e293b}
+#vtagbar{display:none;margin-top:6px}
+#vtagbar .vchip{border:1.5px solid #1e293b;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:700;cursor:pointer;background:#fff;color:#1e293b;margin:0 5px 5px 0}
+#vtagbar .vchip.on{background:#1e293b;color:#fff}
+#vtagbar .voffset{border:1.5px solid #b91c1c;background:#fef2f2;color:#7f1d1d;border-radius:8px;padding:8px 11px;font-size:12px;margin-top:4px}
 .chip{border:none;border-radius:20px;padding:3px 11px;font-size:11px;font-weight:600;cursor:pointer;background:var(--bg-chip);color:var(--text-muted)}
 #fcnt{font-size:11px;color:var(--text-faint);margin-top:4px}
 .exprow{max-width:880px;margin:0 auto 6px;display:flex;gap:6px;justify-content:flex-end}
@@ -592,7 +606,7 @@ select{background:var(--bg-surface);color:var(--text-primary)}
     </div>
   </div>
   <div class="scard" style="max-width:880px;margin:10px auto 0" id="narrativeCard">
-    <h2 style="font-size:14px;margin-bottom:6px">📝 VP Narrative / Overall Comments</h2>
+    <button class="cardtoggle" onclick="toggleCard('narrativeCard',this)">▾ Collapse</button><h2 style="font-size:14px;margin-bottom:6px">📝 VP Narrative / Overall Comments</h2>
     <div class="sub" style="margin-bottom:10px">Overall observations, context, or summary remarks for this audit — included in the Excel export and any email sent.</div>
     <textarea id="narrativeBox" rows="8" placeholder="e.g. Overall the property is well-maintained. Key concerns are around chemical storage in housekeeping and missing wet floor signage during peak hours…"
       oninput="syncCurrentSession()"
@@ -600,8 +614,9 @@ select{background:var(--bg-surface);color:var(--text-primary)}
       onfocus="this.style.borderColor='var(--status-bad-text)'" onblur="this.style.borderColor='var(--border)'"></textarea>
   </div>
   <div class="scard" style="max-width:880px;margin:10px auto 0;display:none" id="docNotesCard">
-    <h2 style="font-size:14px;margin-bottom:6px">📄 Documentation to Review Separately</h2>
+    <button class="cardtoggle" onclick="toggleCard('docNotesCard',this)">▾ Collapse</button><h2 style="font-size:14px;margin-bottom:6px">📄 Documentation to Review Separately</h2>
     <div class="sub" style="margin-bottom:10px">Since this is a virtual visit, note any records/documentation to follow up on separately (organize by section as needed) — e.g. "Chemical Safety: review SDS binder. Training: check certification files."</div>
+    <button class="btn btn-slate" style="padding:6px 12px;font-size:11.5px;margin-bottom:8px" onclick="addVirtualChecklist(true)">📋 Add one-pager checklist</button>
     <textarea id="docNotesBox" rows="5" placeholder="e.g. Chemical Safety: review SDS binder with manager next week. Training & Docs: request certification files via email."
       oninput="syncCurrentSession()"
       style="width:100%;border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;font-family:inherit;resize:vertical;outline:none;transition:border-color .15s;min-height:110px"
@@ -620,6 +635,7 @@ select{background:var(--bg-surface);color:var(--text-primary)}
     <input type="text" id="si" placeholder="🔍  Search questions, ref IDs, or sections…" oninput="render()">
     <div id="fchips"></div>
     <div id="stchips"></div>
+    <div id="vtagbar"></div>
     <div id="fcnt"></div>
   </div>
   <div class="exprow">
@@ -647,8 +663,11 @@ select{background:var(--bg-surface);color:var(--text-primary)}
 </div>
 
 <div id="scrollNavControl">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top">↑</button>
-  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" aria-label="Scroll to bottom">↓</button>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Scroll to top" title="Top">⤒</button>
+  <button onclick="jumpQuestion(-1)" aria-label="Previous question" title="Previous question">▲</button>
+  <button onclick="jumpQuestion(1)" aria-label="Next unanswered question" title="Next unanswered question">▼</button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" aria-label="Scroll to bottom" title="Bottom">⤓</button>
+  <button id="collapseToggleBtn" onclick="toggleCollapseAllSections()" aria-label="Collapse all sections" title="Collapse or expand all sections">⊟</button>
 </div>
 
 <div id="footbanner">TSC PROPRIETARY AND CONFIDENTIAL — OFFICIAL VP RISK AUDIT — INTERNAL USE ONLY</div>
@@ -810,7 +829,7 @@ function normUnitId(id){ id=String(id==null?'':id).trim(); const m=id.match(/^(\
 const LEGACY_UNIT_ID={'4185':'4186'};
 function repairUnitRecord(s){ if(!s||typeof s!=='object') return s; if('unitId' in s) s.unitId=normUnitId(s.unitId); if(s.unitId==='1092'&&/[ck]aren/i.test(s.completedBy||'')) s.unitId='1092_2'; if(s.unitId==='1092') s.name='Live Casino & Hotel - Housekeeping'; else if(s.unitId==='1092_2') s.name='Live Casino & Hotel - EVS'; return s; }
 function repairUnitData(d){ if(d&&Array.isArray(d.submissions)) d.submissions.forEach(repairUnitRecord); if(d&&Array.isArray(d.locations)) d.locations.forEach(function(l){ l.id=normUnitId(l.id); }); return d; }
-const FALLBACK_LOCATIONS = [{"id": "1005", "name": "Ballys (El Dorado) Shreveport", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Roger Barco", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 32.519181, "lng": -93.747301, "address": "451 CLYDE FANT PKWY, SHREVEPORT, LA, 71101"}, {"id": "1055", "name": "Golden Nugget", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Maritzza Odom", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 30.222341, "lng": -93.263529, "address": "2550 GOLDEN NUGGET BLVD, LAKE CHARLES, LA, 70601"}, {"id": "1070", "name": "Sams Town Shreveport", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Zawaunyka Washington", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 32.519679, "lng": -93.747832, "address": "315 CLYDE FANT PKWY, SHREVEPORT, LA, 71101"}, {"id": "1072", "name": "Foxwoods Casino", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Farhad Khaledi", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.473321, "lng": -71.959655, "address": "350 TROLLEY LINE BLVD, LEDYARD, CT, 6338"}, {"id": "1089", "name": "Wind Creek Casino", "region": "East", "state": "PA", "rvp": "Anibal Fernandez", "manager": "Michelle Santos", "sections": {"Housekeeping": true, "EVS": true, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 40.61391, "lng": -75.358845, "address": "77 Sands Blvd, Bethlehem, PA, 18015"}, {"id": "1092", "name": "Live Casino & Hotel - Housekeeping", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Robin Zamudio HSK", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 32.518664, "lng": -93.722543, "address": "711 DIAMON JACKS BLVD, BOSSIER CITY, LA, 71111"}, {"id": "1092_2", "name": "Live Casino & Hotel - EVS", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Caren Butterworth EVS", "sections": {"Housekeeping": false, "EVS": true, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 32.518664, "lng": -93.722543, "address": "711 DIAMON JACKS BLVD, BOSSIER CITY, LA, 71111"}, {"id": "1093", "name": "Muckleshoot Casino", "region": "West", "state": "WA", "rvp": "Alan Ching", "manager": "Latoya Jackson", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 47.289074, "lng": -122.196507, "address": "2402 Auburn Way S, Auburn, WA, 98002"}, {"id": "1100", "name": "Osage Casino Downtown Tulsa", "region": "West", "state": "OK", "rvp": "Alan Ching", "manager": "Joshua Goodhue", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 36.205433, "lng": -96.010284, "address": "951 W 36th Street North, Tulsa, OK, 74127"}, {"id": "4011", "name": "Hyatt Regency Greenwich", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Richard Pierre", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.047621, "lng": -73.567949, "address": "1800 E PUTNAM AVE, OLD GREENWICH, CT, 6870"}, {"id": "4154", "name": "Legacy Hotel and IMGA Bradenton", "region": "East", "state": "FL", "rvp": "Anibal Fernandez", "manager": "Alina Pichs Martinez", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 27.444718, "lng": -82.608217, "address": "5450 BOLLETTIERI BLVD, BRADENTON, FL, 34210"}, {"id": "4169", "name": "1 Hotel Hanalei Bay", "region": "West", "state": "HI", "rvp": "Alan Ching", "manager": "Joel Ortiz", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 22.22146, "lng": -159.496433, "address": "5520 Ka Haku Rd, Princeville, HI, 96722"}, {"id": "4172", "name": "Sea Island Resort GA", "region": "East", "state": "GA", "rvp": "Anibal Fernandez", "manager": "Anibal Fernandez", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 31.180715, "lng": -81.350115, "address": "100 CLOISTER DR, SEA ISLAND, GA, 31561"}, {"id": "4173", "name": "Great Wolf Lodge", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Kalet Garcia Torres", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.488346, "lng": -71.961914, "address": "201 Great Wolf Drive, Mashantucket, CT, 6338"}, {"id": "4174", "name": "The Oxford Hotel", "region": "West", "state": "CO", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 39.752173, "lng": -104.998915, "address": "1600 17th Street, Denver, CO, 80202"}, {"id": "4177", "name": "Garden of the Gods", "region": "West", "state": "CO", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 38.881239, "lng": -104.868856, "address": "3320 Mesa Rd, Colorado Springs, CO, 80904"}, {"id": "4181", "name": "JW Marriott Austin", "region": "Central", "state": "TX", "rvp": "Harrison Hutchinson", "manager": "", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "activeSince": "Q4 2026", "address": "110 E 2nd St, Austin, TX, 78701"}, {"id": "4184", "name": "Westgate Resort & Spa", "region": "East", "state": "FL", "rvp": "Anibal Fernandez", "manager": "", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": true, "Golf Carts": false}, "activeSince": "Q4 2026", "address": ""}, {"id": "4186", "name": "Westgate Villas", "region": "East", "state": "", "rvp": "Anibal Fernandez", "manager": "", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": true}, "activeSince": "Q4 2026", "address": ""}, {"id": "7022", "name": "Hyatt Regency Pinon Pointe VO", "region": "West", "state": "AZ", "rvp": "Alan Ching", "manager": "Esmeralda Medina Silva", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 34.866087, "lng": -111.763479, "address": "1 N. STATE ROAD 89A, SEDONA, AZ, 86336"}, {"id": "9021", "name": "Linq Promenade Las Vegas", "region": "West", "state": "NV", "rvp": "Alan Ching", "manager": "Andy Galan", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 36.117694, "lng": -115.172778, "address": "3535 LAS VEGAS BLVD S, LAS VEGAS, NV, 89109"}, {"id": "9026", "name": "Southern Hills Hospital", "region": "West", "state": "NV", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 36.070324, "lng": -115.294382, "address": "9300 W Sunset Rd, LAS VEGAS, NV, 89148"}, {"id": "9028", "name": "Riverside Hospital", "region": "West", "state": "CA", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 33.976231, "lng": -117.378386, "address": "4445 Magnolia Ave, Riverside, CA, 92501"}];
+const FALLBACK_LOCATIONS = [{"id": "1005", "name": "Ballys (El Dorado) Shreveport", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Roger Barco", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 32.519181, "lng": -93.747301, "address": "451 CLYDE FANT PKWY, SHREVEPORT, LA, 71101"}, {"id": "1055", "name": "Golden Nugget", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Maritzza Odom", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 30.222341, "lng": -93.263529, "address": "2550 GOLDEN NUGGET BLVD, LAKE CHARLES, LA, 70601"}, {"id": "1070", "name": "Sams Town Shreveport", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Zawaunyka Washington", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 32.519679, "lng": -93.747832, "address": "315 CLYDE FANT PKWY, SHREVEPORT, LA, 71101"}, {"id": "1072", "name": "Foxwoods Casino", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Farhad Khaledi", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.473321, "lng": -71.959655, "address": "350 TROLLEY LINE BLVD, LEDYARD, CT, 6338"}, {"id": "1089", "name": "Wind Creek Casino", "region": "East", "state": "PA", "rvp": "Anibal Fernandez", "manager": "Michelle Santos", "sections": {"Housekeeping": true, "EVS": true, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 40.61391, "lng": -75.358845, "address": "77 Sands Blvd, Bethlehem, PA, 18015"}, {"id": "1092", "name": "Live Casino & Hotel - Housekeeping", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Robin Zamudio HSK", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 32.518664, "lng": -93.722543, "address": "711 DIAMON JACKS BLVD, BOSSIER CITY, LA, 71111"}, {"id": "1092_2", "name": "Live Casino & Hotel - EVS", "region": "Central", "state": "LA", "rvp": "Harrison Hutchinson", "manager": "Caren Butterworth EVS", "sections": {"Housekeeping": false, "EVS": true, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 32.518664, "lng": -93.722543, "address": "711 DIAMON JACKS BLVD, BOSSIER CITY, LA, 71111"}, {"id": "1093", "name": "Muckleshoot Casino", "region": "West", "state": "WA", "rvp": "Alan Ching", "manager": "Latoya Jackson", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 47.289074, "lng": -122.196507, "address": "2402 Auburn Way S, Auburn, WA, 98002"}, {"id": "1100", "name": "Osage Casino Downtown Tulsa", "region": "West", "state": "OK", "rvp": "Alan Ching", "manager": "Joshua Goodhue", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 36.205433, "lng": -96.010284, "address": "951 W 36th Street North, Tulsa, OK, 74127"}, {"id": "4011", "name": "Hyatt Regency Greenwich", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Richard Pierre", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.047621, "lng": -73.567949, "address": "1800 E PUTNAM AVE, OLD GREENWICH, CT, 6870"}, {"id": "4154", "name": "Legacy Hotel and IMGA Bradenton", "region": "East", "state": "FL", "rvp": "Anibal Fernandez", "manager": "Alina Pichs Martinez", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 27.444718, "lng": -82.608217, "address": "5450 BOLLETTIERI BLVD, BRADENTON, FL, 34210"}, {"id": "4169", "name": "1 Hotel Hanalei Bay", "region": "West", "state": "HI", "rvp": "Alan Ching", "manager": "Joel Ortiz", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 22.22146, "lng": -159.496433, "address": "5520 Ka Haku Rd, Princeville, HI, 96722"}, {"id": "4172", "name": "Sea Island Resort GA", "region": "East", "state": "GA", "rvp": "Anibal Fernandez", "manager": "Anibal Fernandez", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 31.180715, "lng": -81.350115, "address": "100 CLOISTER DR, SEA ISLAND, GA, 31561"}, {"id": "4173", "name": "Great Wolf Lodge", "region": "East", "state": "CT", "rvp": "Anibal Fernandez", "manager": "Fred Khaledi", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 41.488346, "lng": -71.961914, "address": "201 Great Wolf Drive, Mashantucket, CT, 6338"}, {"id": "4174", "name": "The Oxford Hotel", "region": "West", "state": "CO", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 39.752173, "lng": -104.998915, "address": "1600 17th Street, Denver, CO, 80202"}, {"id": "4177", "name": "Garden of the Gods", "region": "West", "state": "CO", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 38.881239, "lng": -104.868856, "address": "3320 Mesa Rd, Colorado Springs, CO, 80904"}, {"id": "4181", "name": "JW Marriott Austin", "region": "Central", "state": "TX", "rvp": "Harrison Hutchinson", "manager": "", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "activeSince": "Q4 2026", "address": "110 E 2nd St, Austin, TX, 78701"}, {"id": "4184", "name": "Westgate Resort & Spa", "region": "East", "state": "FL", "rvp": "Anibal Fernandez", "manager": "", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": true, "Golf Carts": false}, "activeSince": "Q4 2026", "address": ""}, {"id": "4186", "name": "Westgate Villas", "region": "East", "state": "", "rvp": "Anibal Fernandez", "manager": "", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": true}, "activeSince": "Q4 2026", "address": ""}, {"id": "7022", "name": "Hyatt Regency Pinon Pointe VO", "region": "West", "state": "AZ", "rvp": "Alan Ching", "manager": "Esmeralda Medina Silva", "sections": {"Housekeeping": true, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 34.866087, "lng": -111.763479, "address": "1 N. STATE ROAD 89A, SEDONA, AZ, 86336"}, {"id": "9021", "name": "Linq Promenade Las Vegas", "region": "West", "state": "NV", "rvp": "Alan Ching", "manager": "Andy Galan", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": true, "Kitchen/Stewarding": false, "Vehicles": false, "Golf Carts": false}, "lat": 36.117694, "lng": -115.172778, "address": "3535 LAS VEGAS BLVD S, LAS VEGAS, NV, 89109"}, {"id": "9026", "name": "Southern Hills Hospital", "region": "West", "state": "NV", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 36.070324, "lng": -115.294382, "address": "9300 W Sunset Rd, LAS VEGAS, NV, 89148"}, {"id": "9028", "name": "Riverside Hospital", "region": "West", "state": "CA", "rvp": "Alan Ching", "manager": "Alan Ching", "sections": {"Housekeeping": false, "EVS": false, "Public Areas": false, "Kitchen/Stewarding": true, "Vehicles": false, "Golf Carts": false}, "lat": 33.976231, "lng": -117.378386, "address": "4445 Magnolia Ave, Riverside, CA, 92501"}];
 let LOCATIONS = FALLBACK_LOCATIONS.map(l=>({...l}));
 // Load the shared, admin-managed location list if available, falling back to the
 // bundled copy above if the fetch fails (offline, file not yet uploaded here, etc.)
@@ -1061,7 +1080,7 @@ function sessionProgress(sess){
   // would understate their progress, since most of those questions never apply to them.
   let activeQsForSess=QUESTIONS.filter(q=>sess.actSec.includes(q.section));
   if(sess.virtualMode||sess.siteWalkMode){
-    const reducedSet=sess.siteWalkMode?firstLookRefs:virtualIncludedRefs;
+    const reducedSet=sess.siteWalkMode?firstLookRefs:effectiveVirtualRefs(LOCATIONS.find(l=>l.id===sess.locId));
     activeQsForSess=activeQsForSess.filter(q=>reducedSet.has(q.ref));
   }
   const answered=activeQsForSess.filter(q=>sess.ans[q.ref]).length;
@@ -1453,7 +1472,7 @@ function updateStartBtn(){
   if(!selLoc){btn.disabled=true;btn.textContent='Select a location to begin \u2192';return;}
   const existing=findSessionForLocation(selLoc.id, selLoc.name);
   const totFull=[...actSec].reduce((s,k)=>s+(SQCOUNT[k]||0),0);
-  const reducedSet=siteWalkMode?firstLookRefs:virtualIncludedRefs;
+  const reducedSet=siteWalkMode?firstLookRefs:effectiveVirtualRefs(selLoc);
   const totReduced=QUESTIONS.filter(q=>actSec.has(q.section)&&reducedSet.has(q.ref)).length;
   const totContinuity=continuityMode?continuityIncludedRefs().size:0;
   const tot=continuityMode?totContinuity:(virtualMode||spotCheckMode||siteWalkMode)?totReduced:totFull;
@@ -1549,6 +1568,8 @@ function startAudit(isResume){
   const dnb=document.getElementById('docNotesBox');
   if(dnb) dnb.value=(sess&&sess.docNotes)||'';
   document.getElementById('docNotesCard').style.display=virtualMode?'':'none';
+  vtagFilter='';
+  if(virtualMode&&dnb&&!dnb.value.trim())addVirtualChecklist(false);
   renderNAConfirmList();
   pendingFinalize=false;
   updateFinalizedUI();
@@ -1832,6 +1853,48 @@ function sendSimpleSpotCheck(){
   alert('✅ Sent! Your Spot-Check results for '+selLoc.name+' have been submitted.\n\nTap "← Back to Setup" below to start your next one — this one will now show as ✅ Sent in your list.');
 }
 
+
+// ── QUICK MOVEMENT: floating jump arrows + collapse ──
+function toggleCard(id,btn){
+  const card=document.getElementById(id); if(!card)return;
+  const collapsed=card.getAttribute('data-collapsed')==='1';
+  Array.from(card.children).forEach(ch=>{
+    if(ch===btn||ch.tagName==='H2')return;
+    if(collapsed){ch.style.display=ch.getAttribute('data-dsp')||'';}
+    else{ch.setAttribute('data-dsp',ch.style.display||'');ch.style.display='none';}
+  });
+  card.setAttribute('data-collapsed',collapsed?'0':'1');
+  btn.textContent=collapsed?'\u25be Collapse':'\u25b8 Open';
+}
+function jumpToRef(ref){
+  const q=QUESTIONS.find(x=>x.ref===ref); if(!q)return;
+  if(!openS.has(q.section)){openS.add(q.section);render();}
+  const el=document.querySelector('[data-ref="'+ref+'"]');
+  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.style.outline='3px solid #E9C32C';setTimeout(()=>{el.style.outline='';},1400);}
+}
+function jumpQuestion(dir){
+  const order=filteredQs().map(q=>q.ref);
+  if(!order.length)return;
+  // current = last visible question card whose top is at or above the reading line
+  const cards=Array.from(document.querySelectorAll('#qcon [data-ref]'));
+  let cur=-1;
+  cards.forEach(c=>{ if(c.getBoundingClientRect().top<=180){ const i=order.indexOf(c.getAttribute('data-ref')); if(i>-1)cur=i; } });
+  let target=null;
+  if(dir>0){
+    for(let k=1;k<=order.length;k++){const r=order[(cur+k)%order.length]; if(!ans[r]){target=r;break;}}
+    if(!target)target=order[Math.min(cur+1,order.length-1)];
+  }else{
+    target=order[Math.max(cur-1,0)];
+  }
+  jumpToRef(target);
+}
+let sectionsCollapsedAll=false;
+function toggleCollapseAllSections(){
+  sectionsCollapsedAll=!sectionsCollapsedAll;
+  if(sectionsCollapsedAll)collapseAll();else expandAll();
+  const b=document.getElementById('collapseToggleBtn');
+  if(b){b.textContent=sectionsCollapsedAll?'\u229e':'\u229f';b.setAttribute('aria-label',sectionsCollapsedAll?'Expand all sections':'Collapse all sections');}
+}
 function updateScrollNavVisibility(show){
   const el=document.getElementById('scrollNavControl');
   if(el) el.style.display=show?'flex':'none';
@@ -2197,10 +2260,26 @@ function deriveContinuityData(rawData){
       sectionNonComplianceRates
     };
   });
+  // Open (unresolved) action items per unit from every tool, newest flag per ref — used to tag
+  // open findings on virtual-audit questions and to list any that fall outside the virtual set.
+  const openByUnit={};
+  (rawData.submissions||[]).forEach(s=>{
+    (s.actions||[]).forEach(a=>{
+      const st=String(a.status||'').trim().toLowerCase();
+      if(st!=='open'&&st!=='in progress')return;
+      const m=openByUnit[s.unitId]||(openByUnit[s.unitId]={});
+      const prev=m[a.ref];
+      if(!prev||String(a.flaggedDate||'')>String(prev.flaggedDate||'')){
+        m[a.ref]={ref:a.ref,question:a.question,criticality:a.criticality,section:a.section,status:a.status,flaggedDate:a.flaggedDate||'',dueDate:a.dueDate||'',source:s.sourceTool||''};
+      }
+    });
+  });
+  Object.keys(openByUnit).forEach(u=>{openByUnit[u]=Object.values(openByUnit[u]);});
   return {
     generatedAt:rawData.generatedAt,
     generatedAtDisplay:rawData.generatedAtDisplay,
-    locations
+    locations,
+    openByUnit
   };
 }
 async function fetchContinuityPacket(){
@@ -2367,12 +2446,41 @@ function setNAGoodwillNote(ref,note){
 }
 const VIRTUAL_INCLUDED_KEY='tsc_vp_audit_virtual_included_v2';
 const DOC_REQUIRED_KEY='tsc_vp_audit_doc_required_v1';
+const VMETHOD_KEY='tsc_vp_audit_vmethod_v1';   // {ref:'ASK'|'SEE'} overrides from the review list
+const VFOCUS_KEY='tsc_vp_audit_vfocus_v1';     // refs highlighted as one-pager focus
 const ALL_CRITICAL_REFS=QUESTIONS.filter(q=>q.criticality&&q.criticality.startsWith('\ud83d\udd34')).map(q=>q.ref);
 // Built-in defaults from Corné's reviewed question list — used on any device until locally customized via Export/Import
 const DEFAULT_VIRTUAL_INCLUDED=["GS-01","GS-02","GS-03","GS-04","GS-05","GS-08","GS-09","GS-11","CS-01","CS-02","CS-05","CS-09","CS-12","CS-14","EP-01","EP-07","EP-09","TD-01","TD-02","TD-04","TD-05","TD-08","VH-01","VH-02","VH-04","VH-06","VH-15","VH-19","HK-04","HK-15","HK-16","HK-21","PA-01","PA-03","PA-10","PA-11","KS-01","KS-03","KS-05","KS-08","KS-18","KS-19","KS-20","EV-03","EV-04","EV-06","EV-07","EV-10","EV-23","GC-01","GC-02","GC-04","GC-06","GC-18"];
 const DEFAULT_DOC_REQUIRED=["CS-09","EP-01","TD-02","TD-04","TD-05","TD-08","VH-01","VH-04","VH-06","GC-01","GC-02","GC-18"];
 let virtualIncludedRefs=new Set(DEFAULT_VIRTUAL_INCLUDED); // which refs count as "in scope" for a virtual audit — fully customizable via CSV review
-let docRequiredRefs=new Set(DEFAULT_DOC_REQUIRED); // refs flagged as needing documentation uploaded to the shared drive during a virtual visit
+let docRequiredRefs=new Set(DEFAULT_DOC_REQUIRED);
+// Virtual method per question: DOCUMENT (ask to see/upload), SEE (observe on video), ASK (ask the person).
+const DEFAULT_ASK=["EP-07","EP-09","TD-01","GS-08"];
+// Lean virtual sets (time-boxed: records 10 min + walk ~40 min + wrap-up 10 min).
+// Kitchen-ONLY sites use this explicit core list; other sites use the shared virtual list minus the trims below,
+// and kitchen sections also get the three kitchen checks that matter most on video.
+const KITCHEN_CORE=["GS-03","GS-05","GS-11","CS-01","CS-05","CS-09","CS-12","EP-01","EP-07","TD-02","TD-04","KS-01","KS-05","KS-08","KS-13","KS-18","KS-20","KS-23","KS-24"];
+const TRIM_OTHER=["GS-04","CS-02","CS-14","EP-09","TD-01","TD-08","KS-03","KS-19"];
+const KITCHEN_ADD_MIXED=["KS-13","KS-23","KS-24"];
+const KITCHEN_HINTS={
+  "GS-08":"Kitchen focus: if someone is cut or there is broken glass, who responds, where is the kit, and what is in it?",
+  "GS-11":"Kitchen focus: show the first aid and biohazard kit. Does it cover cuts and broken glass (gloves, bags, cleanup supplies)?",
+  "TD-05":"Kitchen focus: are stewards and cooks briefed on what to do after a cut or broken glass?"
+};
+function locSectionsOn(loc){return (loc&&loc.sections)?Object.keys(loc.sections).filter(k=>loc.sections[k]):[];}
+function isKitchenSite(loc){return locSectionsOn(loc).includes('Kitchen/Stewarding');}
+function isKitchenOnlySite(loc){const s=locSectionsOn(loc);return s.includes('Kitchen/Stewarding')&&!s.some(k=>['Housekeeping','EVS','Public Areas'].includes(k));}
+function effectiveVirtualRefs(loc){
+  if(isKitchenOnlySite(loc))return new Set(KITCHEN_CORE);
+  const set=new Set(virtualIncludedRefs);
+  TRIM_OTHER.forEach(r=>set.delete(r));
+  if(isKitchenSite(loc))KITCHEN_ADD_MIXED.forEach(r=>set.add(r));
+  return set;
+}
+const DEFAULT_FOCUS=["CS-09","TD-04","CS-01","KS-19","EP-01"];
+let vMethodOverride={};            // ref -> 'ASK' | 'SEE'
+let vFocusRefs=new Set(DEFAULT_FOCUS);
+let vtagFilter='';                 // '' | DOC | OPEN | SEE | ASK | FOCUS // refs flagged as needing documentation uploaded to the shared drive during a virtual visit
 function loadVirtualSettings(){
   try{
     const raw=localStorage.getItem(VIRTUAL_INCLUDED_KEY);
@@ -2382,11 +2490,98 @@ function loadVirtualSettings(){
     const raw2=localStorage.getItem(DOC_REQUIRED_KEY);
     docRequiredRefs=raw2?new Set(JSON.parse(raw2)):new Set(DEFAULT_DOC_REQUIRED);
   }catch(err){ docRequiredRefs=new Set(DEFAULT_DOC_REQUIRED); }
+  try{ const r3=localStorage.getItem(VMETHOD_KEY); vMethodOverride=r3?JSON.parse(r3):{}; }catch(err){ vMethodOverride={}; }
+  try{ const r4=localStorage.getItem(VFOCUS_KEY); vFocusRefs=r4?new Set(JSON.parse(r4)):new Set(DEFAULT_FOCUS); }catch(err){ vFocusRefs=new Set(DEFAULT_FOCUS); }
   updateVirtualCountLabel();
+}
+
+// ── VIRTUAL-AUDIT QUESTION TAGS ──
+function vMethod(ref){
+  if(docRequiredRefs.has(ref))return 'DOC';
+  const o=vMethodOverride[ref];
+  if(o==='ASK'||o==='SEE')return o;
+  return DEFAULT_ASK.includes(ref)?'ASK':'SEE';
+}
+function vOpenFindings(){
+  const id=selLoc&&selLoc.id;
+  return (continuityPacket&&continuityPacket.openByUnit&&id&&continuityPacket.openByUnit[id])||[];
+}
+function vOpenMap(){const m={};vOpenFindings().forEach(f=>{m[f.ref]=f;});return m;}
+function vShortDate(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');
+  return m?(parseInt(m[2],10)+'/'+parseInt(m[3],10)):'';
+}
+function vDueText(f){
+  if(!f.dueDate)return 'no due date';
+  const d=new Date(f.dueDate+'T23:59:59');
+  return 'due '+vShortDate(f.dueDate)+((d<new Date())?' (past due)':'');
+}
+function vtagsHtml(q,openMap){
+  if(!virtualMode)return '';
+  const t=[];
+  const m=vMethod(q.ref);
+  if(m==='DOC')t.push('<span class="vtag doc">📤 DOCUMENT</span>');
+  else if(m==='ASK')t.push('<span class="vtag ask">🗣 ASK</span>');
+  else t.push('<span class="vtag see">👁 SEE ON VIDEO</span>');
+  const f=openMap[q.ref];
+  if(f)t.push('<span class="vtag open">⚑ OPEN FINDING · flagged '+vShortDate(f.flaggedDate)+' · '+vDueText(f)+'</span>');
+  if(vFocusRefs.has(q.ref))t.push('<span class="vtag focus">★ ONE-PAGER FOCUS</span>');
+  const hint=(isKitchenSite(selLoc)&&KITCHEN_HINTS[q.ref])?'<div style="font-size:11.5px;margin-top:4px;color:var(--text-muted);font-weight:600">🍴 '+xH(KITCHEN_HINTS[q.ref])+'</div>':'';
+  return '<div class="vtags">'+t.join('')+'</div>'+hint;
+}
+function vMatchesFilter(q,openMap){
+  if(!virtualMode||!vtagFilter)return true;
+  if(vtagFilter==='DOC')return vMethod(q.ref)==='DOC';
+  if(vtagFilter==='SEE')return vMethod(q.ref)==='SEE';
+  if(vtagFilter==='ASK')return vMethod(q.ref)==='ASK';
+  if(vtagFilter==='OPEN')return !!openMap[q.ref];
+  if(vtagFilter==='FOCUS')return vFocusRefs.has(q.ref);
+  return true;
+}
+function setVtagFilter(k){vtagFilter=(vtagFilter===k)?'':k;render();}
+function renderVtagBar(){
+  const el=document.getElementById('vtagbar');
+  if(!el)return;
+  if(!virtualMode){el.style.display='none';el.innerHTML='';return;}
+  const qs=activeQs(), om=vOpenMap();
+  const n={DOC:0,OPEN:0,SEE:0,ASK:0,FOCUS:0};
+  qs.forEach(q=>{n[vMethod(q.ref)]++;if(om[q.ref])n.OPEN++;if(vFocusRefs.has(q.ref))n.FOCUS++;});
+  const chip=(k,label)=>'<button class="vchip'+(vtagFilter===k?' on':'')+'" onclick="setVtagFilter(\''+k+'\')">'+label+' '+n[k]+'</button>';
+  let html='<div style="font-size:11px;font-weight:800;margin-bottom:4px;color:var(--text-muted)">VIRTUAL AUDIT — tap to show only:</div>'
+    +chip('DOC','📤 Documents')+chip('OPEN','⚑ Open findings')+chip('SEE','👁 See on video')+chip('ASK','🗣 Ask')+chip('FOCUS','★ One-pager focus');
+  html+='<div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">\u23f1 Lean set for a time-boxed call: '+qs.length+' questions'
+    +(isKitchenOnlySite(selLoc)?' (kitchen core)':'')+'. Records 10 min, walk about 40 min, wrap-up 10 min.</div>';
+  const inSet=new Set(qs.map(q=>q.ref));
+  const outside=vOpenFindings().filter(f=>!inSet.has(f.ref));
+  if(outside.length){
+    html+='<div class="voffset"><strong>⚑ Open findings not in the virtual question set — cover these on the walk and note them below:</strong><ul style="margin:5px 0 0 18px;padding:0">'
+      +outside.map(f=>'<li>['+xH(f.ref)+'] '+xH(f.question||'')+' — flagged '+vShortDate(f.flaggedDate)+', '+vDueText(f)+'</li>').join('')+'</ul></div>';
+  }
+  el.innerHTML=html;el.style.display='block';
+}
+function addVirtualChecklist(force){
+  const box=document.getElementById('docNotesBox');
+  if(!box||!virtualMode)return;
+  if(!force&&box.value.trim())return;
+  const qs=activeQs(), om=vOpenMap(), byRef={};
+  QUESTIONS.forEach(q=>{byRef[q.ref]=q;});
+  const lines=['ONE-PAGER CHECKLIST (mark each as covered, add what you saw):'];
+  const seen=new Set();
+  qs.filter(q=>vFocusRefs.has(q.ref)).forEach(q=>{seen.add(q.ref);lines.push('[ ] ['+q.ref+'] '+q.question+' — ');});
+  vOpenFindings().forEach(f=>{
+    if(seen.has(f.ref))return;seen.add(f.ref);
+    lines.push('[ ] OPEN ['+f.ref+'] '+(f.question||(byRef[f.ref]&&byRef[f.ref].question)||'')+' (flagged '+vShortDate(f.flaggedDate)+') — ');
+  });
+  lines.push('[ ] Findings read-back done');
+  const add=lines.join('\n');
+  box.value=force&&box.value.trim()?(box.value.trim()+'\n\n'+add):add;
+  syncCurrentSession();
 }
 function saveVirtualSettings(){
   try{ localStorage.setItem(VIRTUAL_INCLUDED_KEY, JSON.stringify([...virtualIncludedRefs])); }catch(err){}
   try{ localStorage.setItem(DOC_REQUIRED_KEY, JSON.stringify([...docRequiredRefs])); }catch(err){}
+  try{ localStorage.setItem(VMETHOD_KEY, JSON.stringify(vMethodOverride)); }catch(err){}
+  try{ localStorage.setItem(VFOCUS_KEY, JSON.stringify([...vFocusRefs])); }catch(err){}
   updateVirtualCountLabel();
 }
 function updateVirtualCountLabel(){
@@ -2558,19 +2753,21 @@ function activeQs(){
     const included=continuityIncludedRefs();
     return bySec.filter(q=>included.has(q.ref));
   }
-  return (virtualMode||spotCheckMode||siteWalkMode)?bySec.filter(q=>(siteWalkMode?firstLookRefs:virtualIncludedRefs).has(q.ref)):bySec;
+  return (virtualMode||spotCheckMode||siteWalkMode)?bySec.filter(q=>(siteWalkMode?firstLookRefs:(virtualMode?effectiveVirtualRefs(selLoc):virtualIncludedRefs)).has(q.ref)):bySec;
 }
 function csvEsc(v){ // CSV field escaping
   const s=String(v==null?'':v);
   return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
 }
 function exportQuestionReviewList(){
-  const rows=[['Ref ID','Section','Question','Criticality','Include in Virtual (Y/N)','Needs Documentation Upload (Y/N)']];
+  const rows=[['Ref ID','Section','Question','Criticality','Include in Virtual (Y/N)','Needs Documentation Upload (Y/N)','Virtual method (See/Ask)','One-pager focus (Y/N)']];
   QUESTIONS.forEach(q=>{
     rows.push([
       q.ref, q.section, q.question, q.criticality,
       virtualIncludedRefs.has(q.ref)?'Y':'N',
-      docRequiredRefs.has(q.ref)?'Y':'N'
+      docRequiredRefs.has(q.ref)?'Y':'N',
+      vMethod(q.ref)==='ASK'?'Ask':'See',
+      vFocusRefs.has(q.ref)?'Y':'N'
     ]);
   });
   const csv=rows.map(r=>r.map(csvEsc).join(',')).join('\r\n');
@@ -2610,11 +2807,14 @@ function importQuestionReviewList(fileList){
       if(lines.length<2){ alert('That file does not look like a valid review list.'); return; }
       const header=parseCSVLine(lines[0]).map(h=>h.trim().toLowerCase());
       const refIdx=header.findIndex(h=>h.startsWith('ref'));
-      const virtIdx=header.findIndex(h=>h.includes('virtual'));
+      const virtIdx=header.findIndex(h=>h.includes('include')&&h.includes('virtual'));
+      const methIdx=header.findIndex(h=>h.includes('method'));
+      const focIdx=header.findIndex(h=>h.includes('focus'));
       const docIdx=header.findIndex(h=>h.includes('documentation'));
       if(refIdx===-1||virtIdx===-1||docIdx===-1){ alert('Could not find the expected columns (Ref ID, Include in Virtual, Needs Documentation). Please use the exported file as your starting template.'); return; }
       const newIncluded=new Set();
       const newDocRequired=new Set();
+      const newMethod={}, newFocus=new Set();
       let matched=0;
       for(let i=1;i<lines.length;i++){
         const cols=parseCSVLine(lines[i]);
@@ -2624,10 +2824,14 @@ function importQuestionReviewList(fileList){
         matched++;
         if((cols[virtIdx]||'').trim().toUpperCase().startsWith('Y')) newIncluded.add(ref);
         if((cols[docIdx]||'').trim().toUpperCase().startsWith('Y')) newDocRequired.add(ref);
+        if(methIdx!==-1){ const mv=(cols[methIdx]||'').trim().toUpperCase(); if(mv.startsWith('ASK')) newMethod[ref]='ASK'; else if(mv.startsWith('SEE')) newMethod[ref]='SEE'; }
+        if(focIdx!==-1 && (cols[focIdx]||'').trim().toUpperCase().startsWith('Y')) newFocus.add(ref);
       }
       if(matched===0){ alert('No recognizable question rows found — please use the exported file as your starting template and only edit the Y/N columns.'); return; }
       virtualIncludedRefs=newIncluded;
       docRequiredRefs=newDocRequired;
+      if(methIdx!==-1) vMethodOverride=newMethod;
+      if(focIdx!==-1) vFocusRefs=newFocus;
       saveVirtualSettings();
       alert('Applied: '+newIncluded.size+' questions included for virtual audits, '+newDocRequired.size+' flagged for documentation upload.');
     }catch(err){
@@ -2638,8 +2842,10 @@ function importQuestionReviewList(fileList){
 }
 function filteredQs(){
   const s=document.getElementById('si').value.toLowerCase();
+  const _om=virtualMode?vOpenMap():{};
   return activeQs().filter(q=>{
     if(sf!=='All'&&q.section!==sf)return false;
+    if(!vMatchesFilter(q,_om))return false;
     const a=ans[q.ref];
     if(stf==='Unanswered'&&a)return false;
     if(stf==='YES'&&a!=='YES')return false;
@@ -2653,6 +2859,8 @@ function critC(c){return c.startsWith('\ud83d\udd34')?'cr':c.startsWith('\ud83d\
 
 function render(){
   if(inSum){renderSum();return;}
+  renderVtagBar();
+  const _omap=virtualMode?vOpenMap():{};
   const fq=filteredQs();
   const searching=document.getElementById('si').value.trim()!=='';
   const grouped={};
@@ -2690,7 +2898,7 @@ function render(){
         const pillClass=a==='YES'?'sy':a==='NO'?'sn':'sna';
         const pillColor=a==='YES'?'var(--status-good-text)':a==='NO'?'var(--status-bad-text)':'var(--status-neutral-text)';
         const pillBg=a==='YES'?'var(--status-good-bg)':a==='NO'?'var(--status-bad-bg)':'var(--status-neutral-bg)';
-        html+='<div class="qc qc-collapsed" onclick="toggleQCollapse(\''+q.ref+'\')">'
+        html+='<div class="qc qc-collapsed" data-ref="'+q.ref+'" onclick="toggleQCollapse(\''+q.ref+'\')">'
           +'<span class="bdg" style="background:'+c+';color:#fff">'+q.ref+'</span>'
           +'<span class="qc-collapsed-text">'+xH(q.question)+'</span>'
           +'<span class="bdg" style="background:'+pillBg+';color:'+pillColor+';font-weight:800">'+a+'</span>'
@@ -2742,12 +2950,13 @@ function render(){
         +'<input type="checkbox" '+(docRequested[q.ref]?'checked':'')+' onchange="setDocRequested(\''+q.ref+'\',this.checked)" style="width:15px;height:15px;cursor:pointer">Requested'
         +'</label></div>':'';
 
-      html+='<div class="'+cls+'"><div class="qtop">'
+      const vtags=vtagsHtml(q,_omap);
+      html+='<div class="'+cls+'" data-ref="'+q.ref+'"><div class="qtop">'
         +'<div class="qbody"><div class="qmeta">'
         +'<span class="bdg" style="background:'+c+';color:#fff">'+q.ref+'</span>'
         +'<span class="bdg '+critC(q.criticality)+'">'+q.criticality+'</span>'
         +'<span style="font-size:10px;color:var(--text-faint)">'+q.shift+'</span>'
-        +'</div><div class="qq"><span class="qnum">#'+q.num+' </span>'+xH(q.question)+'</div></div>'
+        +'</div>'+vtags+'<div class="qq"><span class="qnum">#'+q.num+' </span>'+xH(q.question)+'</div></div>'
         +'<div class="qbtns">'
         +'<button class="ab'+(a==='YES'?' sy':'')+'" onclick="setA(\''+q.ref+'\',\'YES\')"'+dis+'>YES</button>'
         +'<button class="ab'+(a==='NO'?' sn':'')+'" onclick="setA(\''+q.ref+'\',\'NO\')"'+dis+'>NO</button>'
